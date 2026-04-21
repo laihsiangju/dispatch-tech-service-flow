@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>技服指派 & 家族訂單同步 — 流程圖</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+            background: #f5f7fa;
+            color: #1a1a1a;
+            padding: 40px 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .flow-section {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 32px;
+            margin-bottom: 32px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.04);
+        }
+
+        .flow-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #eef0f3;
+        }
+
+        .flow-badge {
+            display: inline-block;
+            width: 36px;
+            height: 36px;
+            line-height: 36px;
+            text-align: center;
+            background: #2563eb;
+            color: white;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .flow-badge.badge-b {
+            background: #059669;
+        }
+
+        h2 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        .flow-description {
+            color: #666;
+            font-size: 14px;
+            margin: 12px 0 24px 0;
+            padding: 12px 16px;
+            background: #f8fafc;
+            border-left: 3px solid #2563eb;
+            border-radius: 4px;
+        }
+
+        .flow-section:nth-child(3) .flow-description {
+            border-left-color: #059669;
+        }
+
+        .mermaid {
+            text-align: center;
+            overflow-x: auto;
+            padding: 16px 0;
+        }
+
+        .notes {
+            margin-top: 24px;
+            padding: 16px 20px;
+            background: #fefce8;
+            border: 1px solid #fde68a;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #713f12;
+        }
+
+        .notes strong {
+            display: block;
+            margin-bottom: 8px;
+            color: #854d0e;
+        }
+
+        .notes ul {
+            margin-left: 20px;
+        }
+
+        .notes li {
+            margin-bottom: 4px;
+        }
+
+        footer {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 12px;
+            margin-top: 32px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>派車單 — 技服指派 & 家族訂單同步</h1>
+            <div class="subtitle">需求流程圖 · 全順專用功能</div>
+        </header>
+
+        <section class="flow-section">
+            <div class="flow-header">
+                <span class="flow-badge">A</span>
+                <h2>技服指派與自動化</h2>
+            </div>
+            <div class="flow-description">
+                派車單內每張訂單提供「技服指派」入口，依原始訂單欄位是否有值判斷模式（首次指派 / 換技服）。
+            </div>
+
+            <div class="mermaid">
+flowchart TD
+    Start([派車單內訂單]) --> Entry[點擊「技服指派」入口]
+    Entry --> Perm{有權限 &<br/>全順專用?}
+    Perm -->|否| End1([不顯示入口])
+    Perm -->|是| Dropdown[顯示下拉選單<br/>列出司機名稱含「技服」的人員]
+    Dropdown --> Select[使用者選擇技服]
+    Select --> Check{原始訂單<br/>欄位是否有值?}
+
+    Check -->|空值| Mode1[指派模式<br/>首次指派]
+    Check -->|有值| Mode2[換人模式 · 換技服<br/>※ 原始訂單欄位不變]
+
+    Mode1 --> M1a[1 · 複製訂單]
+    M1a --> M1b[2 · 寫入原始訂單欄位]
+    M1b --> M1c[3 · 建立派車單]
+    M1c --> M1d[4 · 指派技服]
+    M1d --> M1e[5 · 帶入執行日期]
+    M1e --> Done1([完成首次指派])
+
+    Mode2 --> M2a[1 · 建立新派車單<br/>& 執行日]
+    M2a --> M2b[2 · 沿用舊的複製訂單<br/>搬移至新派車單]
+    M2b --> M2c[3 · 指派新技服]
+    M2c --> Done2([完成換人])
+
+    classDef startNode fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e3a8a
+    classDef endNode fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d
+    classDef rejectNode fill:#fee2e2,stroke:#dc2626,stroke-width:2px,color:#7f1d1d
+    classDef decisionNode fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f
+    classDef modeNode fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#4c1d95
+
+    class Start startNode
+    class Done1,Done2 endNode
+    class End1 rejectNode
+    class Perm,Check decisionNode
+    class Mode1,Mode2 modeNode
+            </div>
+
+            <div class="notes">
+                <strong>關鍵規則</strong>
+                <ul>
+                    <li>入口條件：有權限 + 全順專用 + 無 i18n</li>
+                    <li>下拉選單：僅列出司機名稱含「技服」的人員</li>
+                    <li>首次指派：會產生「複製訂單」並把原單 ID 寫入原始訂單欄位</li>
+                    <li>換人模式：沿用舊的複製訂單，搬到新建的派車單，原始訂單欄位不變動</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="flow-section">
+            <div class="flow-header">
+                <span class="flow-badge badge-b">B</span>
+                <h2>家族訂單編輯同步</h2>
+            </div>
+            <div class="flow-description">
+                訂單被編輯時，根據自身是否為「複製單」判斷同步方向（互斥）— 複製單往家族+原始單同步，原始單往所有複製單同步。
+            </div>
+
+            <div class="mermaid">
+flowchart TD
+    Start([訂單被編輯<br/>所有可編輯欄位均開放]) --> Save[儲存編輯內容]
+    Save --> Check{此訂單原始訂單欄位<br/>是否有值?}
+
+    Check -->|有值<br/>自己是複製單| Branch1[找同家族訂單 + 原始單]
+    Branch1 --> Sync1[同步所有可編輯欄位]
+    Sync1 --> Done([同步完成])
+
+    Check -->|無值<br/>自己可能是原始單| Branch2[找所有複製單]
+    Branch2 --> HasCopies{有複製單?}
+    HasCopies -->|有| Sync2[同步所有可編輯欄位]
+    HasCopies -->|無| NoSync[無需同步]
+    Sync2 --> Done
+    NoSync --> Done
+
+    classDef startNode fill:#d1fae5,stroke:#059669,stroke-width:2px,color:#064e3b
+    classDef endNode fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d
+    classDef decisionNode fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f
+    classDef syncNode fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0c4a6e
+    classDef skipNode fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#334155
+
+    class Start startNode
+    class Done endNode
+    class Check,HasCopies decisionNode
+    class Sync1,Sync2 syncNode
+    class NoSync skipNode
+            </div>
+
+            <div class="notes">
+                <strong>關鍵規則</strong>
+                <ul>
+                    <li>兩種角色互斥：有原始訂單值的訂單（複製單），不會同時是別人的原始訂單</li>
+                    <li>同步範圍：所有可編輯欄位，全開放編輯與同步</li>
+                    <li>編輯來源：家族中任一訂單被編輯都會觸發同步</li>
+                </ul>
+            </div>
+        </section>
+
+        <footer>
+            Proposal Creator · 流程圖 · 2026-04-21
+        </footer>
+    </div>
+
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'base',
+            themeVariables: {
+                fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif',
+                fontSize: '14px',
+                primaryColor: '#f8fafc',
+                primaryTextColor: '#1a1a1a',
+                primaryBorderColor: '#cbd5e1',
+                lineColor: '#64748b',
+                edgeLabelBackground: '#ffffff'
+            },
+            flowchart: {
+                curve: 'basis',
+                padding: 20,
+                nodeSpacing: 50,
+                rankSpacing: 50
+            }
+        });
+    </script>
+</body>
+</html>
